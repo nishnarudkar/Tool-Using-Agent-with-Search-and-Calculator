@@ -13,13 +13,14 @@ class ToolAgent:
 
     def __init__(self):
         self.client = genai.Client(api_key=GEMINI_API_KEY)
-        self.model = "gemini-3.5-flash"
+        self.model = "gemini-3.5-flash-lite"
         
         # Convert tools to FunctionDeclaration format
         function_declarations = []
         for tool in tools:
             func_decl = tool.get('function', {})
-            props = func_decl.get('properties', {})
+            parameters = func_decl.get('parameters', {})
+            props = parameters.get('properties', {})
             
             # Build parameter schema
             params_props = {}
@@ -36,7 +37,7 @@ class ToolAgent:
                     parameters=types.Schema(
                         type=types.Type.OBJECT,
                         properties=params_props,
-                        required=func_decl.get('required', [])
+                        required=parameters.get('required', [])
                     )
                 )
             )
@@ -116,7 +117,7 @@ class ToolAgent:
                         # Add tool response
                         contents.append(
                             types.Content(
-                                role="tool",
+                                role="user",
                                 parts=[types.Part.from_function_response(
                                     name=function_name,
                                     response={"output": observation}

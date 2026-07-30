@@ -11,6 +11,9 @@ def web_search(query):
 
     results = search.get_dict()
 
+    if "error" in results:
+        return f"SerpAPI Error: {results['error']}"
+
     if "answer_box" in results:
 
         if "answer" in results["answer_box"]:
